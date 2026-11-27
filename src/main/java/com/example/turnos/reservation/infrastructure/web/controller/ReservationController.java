@@ -39,6 +39,7 @@ public class ReservationController {
 	@PostMapping
 	public ResponseEntity<ReservationResponse> startReservation(@Valid @RequestBody ReservationRequest request,
 			Authentication authentication) {
+				// llama al servicio de reservas e inicia una nueva
 		ReservationProcess process = reservationService.startReservation(authentication.getName(),
 				request.getProfessionalId(), request.getDate(), request.getStartTime());
 		return new ResponseEntity<>(reservationDtoMapper.toResponse(process), HttpStatus.CREATED);
@@ -56,7 +57,8 @@ public class ReservationController {
 				.body(result.getContent().stream().map(reservationDtoMapper::toResponse).toList());
 	}
 
-	// La operación que la app consulta cada pocos segundos mientras el proceso no es final (ADR-0021).
+	// La operación que la app mobile consulta cada pocos segundos mientras el proceso no es final (ADR-0021)
+	// para saber el estado del ReservationProcess
 	@GetMapping("/{id}")
 	public ResponseEntity<ReservationResponse> getReservation(@PathVariable UUID id, Authentication authentication) {
 		return ResponseEntity.ok(reservationDtoMapper.toResponse(

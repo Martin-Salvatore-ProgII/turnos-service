@@ -61,7 +61,7 @@ public class CatedraHoldAdapter implements HoldPort {
 			HoldResponse response = catedraRestClient.post()
 					.uri(HOLDS_PATH)
 					.body(holdMapper.toRequest(professionalId, date, startTime, externalPatientId))
-					.retrieve()
+					.retrieve() // lanzaria excepcion si la catedra da 4xx, asi que si no salta excepcion es que dio 2xx
 					.body(HoldResponse.class);
 			return toResult(holdMapper.toDomainModel(response));
 		} catch (HttpClientErrorException e) {
@@ -95,7 +95,7 @@ public class CatedraHoldAdapter implements HoldPort {
 					() -> catedraRestClient.post()
 							.uri(CONFIRM_PATH, holdId)
 							.body(holdMapper.toConfirmationRequest(externalPatientId, patientFirstName, patientLastName))
-							.retrieve()
+							.retrieve()  // lanzaria excepcion si la catedra da 4xx, asi que si no salta excepcion es que dio 2xx, confirma el hold
 							.body(ConfirmationResponse.class));
 			return ConfirmationResult.accepted(response == null ? null : response.getExpiresAt());
 		} catch (HttpClientErrorException e) {

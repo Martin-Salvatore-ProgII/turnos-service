@@ -37,14 +37,17 @@ public class SubmitPhoneUseCaseImpl implements SubmitPhoneUseCase {
 	// el proceso solo pasa a PHONE_SUBMITTED cuando el broker confirmó (ADR-0029).
 	@Override
 	public ReservationProcess submitPhone(String login, UUID id, String phoneNumber) {
+		// chequea la existencia del proceso de reserva con el login del usuario que consulto
 		ReservationProcess process = userRepository.findByLogin(login)
 				.flatMap(user -> reservationProcessRepository.findByIdAndUserId(id, user.getId()))
 				.orElseThrow(() -> new ReservationException(ReservationException.Code.RESERVATION_NOT_FOUND,
 						"Could not find reservation with id: " + id));
+		// si el proceso no esta en AWAITING_PHONE salta excepcion
 		if (process.getStatus() != ReservationStatus.AWAITING_PHONE) {
 			throw new ReservationException(ReservationException.Code.PHONE_NOT_REQUESTED,
 					"Reservation " + id + " is " + process.getStatus() + " and is not waiting for a phone number");
 		}
+		// se normaliza y valida el telefono
 		String normalized = PhoneNumber.normalize(phoneNumber).orElseThrow(() -> new ReservationException(
 				ReservationException.Code.INVALID_PHONE_NUMBER, "The phone number does not have a valid format"));
 		if (process.getRequestEventId() == null) {
@@ -53,7 +56,7 @@ public class SubmitPhoneUseCaseImpl implements SubmitPhoneUseCase {
 		}
 
 		// Un eventId nuevo por cada envío del usuario: tras un rechazo la cátedra espera otro (REF §15.7).
-		// Los reintentos de este envío los hace el adaptador con el mismo (ADR-0029).
+		// Los reintentos de este envío los hace el adaptador.
 		String eventId = "phone-submitted-" + UUID.randomUUID();
 		boolean published = publisherPort.publishPhone(PhoneSubmission.builder()
 				.eventId(eventId)
@@ -68,7 +71,7 @@ public class SubmitPhoneUseCaseImpl implements SubmitPhoneUseCase {
 			throw new ReservationException(ReservationException.Code.INTEGRATION_UNAVAILABLE,
 					"The phone number could not be sent to the catedra");
 		}
-
+		// si no hubo problemas (el broker confirmo la subida en KafkaAdditionalInformationAdapter)
 		process.apply(ReservationTrigger.INFORMATION_SUBMITTED);
 		process.setSubmittedEventId(eventId);
 		// El motivo de un rechazo anterior ya no vale: este envío todavía no tiene resultado.
