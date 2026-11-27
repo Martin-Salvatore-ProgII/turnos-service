@@ -34,6 +34,8 @@ services:
       CATALOG_API_URL: https://catalogo-service:8080
       # HTTPS con el certificado autofirmado de secrets/, generado con generar-certificado.sh (ADR-0035).
       SPRING_PROFILES_ACTIVE: tls
+      # Swagger UI, apagado salvo que el .env diga SWAGGER_ENABLED=true (ADR-0083).
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-false}
       TLS_CERTIFICATE_LOCATION: file:/run/secrets/tls.crt
       TLS_PRIVATE_KEY_LOCATION: file:/run/secrets/tls.key
       ADMIN_LOGIN: ${TURNOS_ADMIN_LOGIN:-}

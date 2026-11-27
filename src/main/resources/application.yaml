@@ -72,3 +72,12 @@ turnos:
     cors:
       # Orígenes web que pueden llamar a la API desde un navegador. Vacío: ninguno (ADR-0036).
       allowed-origins: []
+
+# Swagger UI y el OpenAPI generado desde los controllers. Apagados por defecto: solo se prenden para probar
+# o demostrar los endpoints, con la variable SWAGGER_ENABLED=true (ADR-0083). Con Swagger apagado, sus rutas
+# siguen exigiendo token como cualquier otra (RNF-04).
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:false}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:false}
