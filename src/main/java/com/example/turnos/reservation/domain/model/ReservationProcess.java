@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 /**
- * Un proceso de reserva de un usuario (docs/arq/modelo-db.md). El {@code id} es el local, el que
+ * Un proceso de reserva unico por usuario (docs/arq/modelo-db.md). El {@code id} es el local, el que
  * ve la app; {@code reservationProcessId} es el de la cátedra y no se expone.
  */
 @Getter
