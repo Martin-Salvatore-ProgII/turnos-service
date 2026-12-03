@@ -61,7 +61,8 @@ public class StartReservationUseCaseImpl implements StartReservationUseCase {
 			throw new ReservationException(ReservationException.Code.ACTIVE_RESERVATION_EXISTS,
 					"User " + login + " already has an active reservation");
 		}
-
+		// paso los checks locales, ahora contra catalogo-service
+		// ver si el profesional existe, y si esta habilitado
 		ProfessionalAgenda agenda = catalogClientPort.getProfessionalAgenda(professionalId)
 				.orElseThrow(() -> new ReservationException(ReservationException.Code.PROFESSIONAL_NOT_FOUND,
 						"Could not find professional with id: " + professionalId));
@@ -69,12 +70,13 @@ public class StartReservationUseCaseImpl implements StartReservationUseCase {
 			throw new ReservationException(ReservationException.Code.PROFESSIONAL_DISABLED,
 					"Professional " + professionalId + " is disabled");
 		}
+		// ver si la agenda tiene disponible el slot
 		Slot slot = findSlot(agenda, date, startTime, now);
 
 		ReservationProcess process = reservationProcessRepository.create(ReservationProcess.builder()
 				.id(UUID.randomUUID())
 				.userId(user.getId())
-				.status(ReservationStatus.STARTED)
+				.status(ReservationStatus.STARTED)  // estado STARTED
 				.professionalId(agenda.getId())
 				.professionalFirstName(agenda.getFirstName())
 				.professionalLastName(agenda.getLastName())
@@ -82,11 +84,11 @@ public class StartReservationUseCaseImpl implements StartReservationUseCase {
 				.startTime(slot.getStartTime())
 				.endTime(slot.getEndTime())
 				.build());
-		ReservationProcess held = requestHold(process, user);
+		ReservationProcess held = requestHold(process, user);  //solicita el hold a la catedra
 		if (held.getStatus() != ReservationStatus.HELD) {
 			return held;
 		}
-		return confirmHold(held, user);
+		return confirmHold(held, user);  // queda en AWAITING_REQUEST esperando el telefono (lo solicita Kafka)
 	}
 
 	// El slot tiene que salir de la agenda vigente para ese día, con la misma regla que la

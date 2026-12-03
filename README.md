@@ -151,6 +151,16 @@ docker compose up --build turnos-service
 
 Levanta `turnos-service` y `turnos-db`, sin el catálogo. Igual hace falta tener `catalogo-service` clonado al lado, con su `.env`.
 
+### Swagger UI
+
+Para ver y probar los endpoints desde el navegador (ADR-0083). Está apagado por defecto. Para prenderlo en los dos servicios a la vez:
+
+```
+SWAGGER_ENABLED=true docker compose up --build
+```
+
+También se puede dejar `SWAGGER_ENABLED=true` en el `.env`, pero el catálogo, incluido en este Compose, lee el suyo: hay que ponerlo en los dos. Queda en `https://localhost:8080/swagger-ui.html` (el navegador pide aceptar el certificado autofirmado la primera vez). La página es pública, pero las operaciones siguen exigiendo el JWT de usuario: se carga con el botón **Authorize**. El token se obtiene desde la misma página: `POST /api/register` para crear el usuario y `POST /api/authenticate` para iniciar sesión, que devuelve el `id_token`. Ese mismo token sirve en el Swagger del catálogo (`https://localhost:8081/swagger-ui.html`).
+
 ### Sin Docker Compose
 
 Para probar el servicio a mano sin configurar nada, con una base descartable y una cátedra simulada (no hace falta la red de la cátedra):
